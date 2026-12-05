@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة التحكم · Doctoreto</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://vzhlnugxuojpyjosrmep.supabase.co; media-src blob:; connect-src https://vzhlnugxuojpyjosrmep.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="dashboard.css"></head>
+<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="edit-case.css"></head>
 <body>
 <header><b>لوحة التحكم · Doctoreto</b><nav id="tabs" hidden><button data-t="cases" class="on">الحالات</button><button data-t="spec">التخصصات</button><button data-t="prof">الملف الشخصي</button><button data-t="ct">التواصل</button><button data-t="rv">الآراء</button><button id="out">خروج</button></nav></header>
 <main>
@@ -27,4 +27,4 @@
 <section id="ct" class="tab" hidden><h2>التواصل (صفحة تواصل)</h2><div class="card"><label>النوع<select id="ck"><option value="phone">رقم هاتف</option><option value="social">رابط سوشيال ميديا (https فقط)</option></select></label><label>الاسم (اختياري للهاتف)<input id="cl" maxlength="40"></label><label>الرقم أو الرابط<input id="cv" maxlength="200" dir="ltr"></label><button id="cadd">إضافة</button><p id="cmsg" class="err"></p></div><div id="ctl"></div></section>
 <section id="rv" class="tab" hidden><h2>الآراء (أساتذة ومرضى)</h2><div class="card"><b>إنشاء روابط لمرة واحدة</b><p class="hint">كل رابط يفتح مرة، يموت بعد تأكيد صاحبه أو بعد 3 أيام. الرابط والـQR مفيهمش أي بيانات عن الشخص.</p><label>النوع<select id="rvk"><option value="patient">مريض</option><option value="doctor">طبيب / أستاذ</option></select></label><label>العدد<input id="rvn" type="number" min="1" value="1" dir="ltr"></label><button id="rvgo">إنشاء</button><p id="rvmsg" class="err"></p></div><div id="rvbatch" class="card"></div><p id="rvmsg2" class="err"></p><div id="rvrev"></div><div id="rvlinks"></div></section>
 </main>
-<script src="qr.js"></script><script src="dashboard.js"></script></body></html>
+<script src="qr.js"></script><script src="dashboard.js"></script><script src="edit-case.js"></script></body></html>
