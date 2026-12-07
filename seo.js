@@ -113,7 +113,7 @@
       if (img.getAttribute('alt')) continue;
       var t = pageName;
       var gc = img.closest('.gc');
-      if (gc) { var b = gc.querySelector('.gt b, .gt'); if (b) t = clean(b.textContent) || t; }
+      if (gc) { var b = gc.querySelector('.gt b, .gt'); if (b) t = 'صورة من الحالة: ' + (clean(b.textContent) || t); }
       var card = img.closest('.card');
       if (card) { var h = card.querySelector('h2, h3, b'); if (h) t = clean(h.textContent) || t; }
       var btn = img.closest('button');
