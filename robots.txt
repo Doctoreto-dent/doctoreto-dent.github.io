@@ -1,0 +1,8 @@
+# robots.txt — https://doctoreto-dent.github.io/
+User-agent: *
+Allow: /
+Disallow: /dashboard/
+Disallow: /review.html
+Disallow: /archive.html
+
+Sitemap: https://doctoreto-dent.github.io/sitemap.xml
