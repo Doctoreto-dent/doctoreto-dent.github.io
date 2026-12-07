@@ -3,24 +3,26 @@
 (function () {
   'use strict';
   var BASE = 'https://doctoreto-dent.github.io';
-  var SITE = 'د. أحمد محمد · Doctoreto';
+  var SITE = 'بورتفوليو دكتوريتو · Doctoreto Portfolio';
+  var BRAND = 'بورتفوليو دكتوريتو';
+  var BRAND_EN = 'Doctoreto Portfolio';
   var SPEC = {
     endodontics: 'علاج الجذور', cosmetic: 'الحشوات التجميلية', whitening: 'تبييض الأسنان',
     pediatric: 'أسنان الأطفال', 'oral-surgery': 'جراحة', periodontics: 'علاج اللثة',
     prosthodontics: 'التركيبات والتيجان', general: 'طب الأسنان العام'
   };
   var DEFAULTS = {
-    home: ['د. أحمد محمد · Doctoreto | طبيب أسنان — بورتفوليو الحالات',
-      'بورتفوليو د. أحمد محمد، طبيب أسنان عام. حالات علاج جذور موثّقة بالصور قبل وبعد، وآراء الأساتذة والزملاء، وتواصل مباشر على واتساب.'],
-    cases: ['أرشيف الحالات | د. أحمد محمد · Doctoreto',
-      'أرشيف حالات د. أحمد محمد، طبيب أسنان: حالات محفوظة بصور قبل وبعد، مقسّمة حسب التخصص.'],
-    contact: ['تواصل واحجز استشارة | د. أحمد محمد · Doctoreto',
+    home: ['بورتفوليو دكتوريتو | Doctoreto Portfolio — د. أحمد محمد، طبيب أسنان',
+      'بورتفوليو دكتوريتو (Doctoreto Portfolio): حالات علاج جذور موثّقة بالصور قبل وبعد لدى د. أحمد محمد، طبيب أسنان عام. آراء الأساتذة والزملاء وتواصل مباشر على واتساب.'],
+    cases: ['أرشيف الحالات — بورتفوليو دكتوريتو | Doctoreto Portfolio',
+      'أرشيف حالات بورتفوليو دكتوريتو (Doctoreto Portfolio): حالات د. أحمد محمد، طبيب أسنان، بصور قبل وبعد مقسّمة حسب التخصص.'],
+    contact: ['تواصل واحجز استشارة — بورتفوليو دكتوريتو | Doctoreto Portfolio',
       'للتواصل مع د. أحمد محمد وحجز استشارة: واتساب مباشر وحساب فيسبوك. القاهرة، مصر.'],
-    specialty: ['التخصصات | د. أحمد محمد · Doctoreto',
+    specialty: ['التخصصات — بورتفوليو دكتوريتو | Doctoreto Portfolio',
       'تخصصات د. أحمد محمد، طبيب أسنان: علاج الجذور، الحشوات التجميلية، التبييض، أسنان الأطفال، الجراحة، اللثة، التركيبات، وطب الأسنان العام.'],
-    case: ['حالة سريرية | د. أحمد محمد · Doctoreto',
+    case: ['حالة سريرية — بورتفوليو دكتوريتو | Doctoreto Portfolio',
       'حالة سريرية موثّقة بالصور لدى د. أحمد محمد، طبيب أسنان: صور قبل وبعد وخطوات العلاج.'],
-    archive: ['الحالات | د. أحمد محمد · Doctoreto', 'حالات د. أحمد محمد، طبيب أسنان.']
+    archive: ['الحالات — بورتفوليو دكتوريتو | Doctoreto Portfolio', 'حالات بورتفوليو دكتوريتو (Doctoreto Portfolio) عند د. أحمد محمد، طبيب أسنان.']
   };
 
   function ensure(attr, key) {
@@ -65,7 +67,7 @@
       var name = clean(h1 ? h1.textContent : '');
       var tag = clean((document.querySelector('main .tag') || {}).textContent || '');
       if (name) {
-        title = name + (tag ? ' — ' + tag : '') + ' | د. أحمد محمد · Doctoreto';
+        title = name + (tag ? ' — ' + tag : '') + ' | بورتفوليو دكتوريتو · Doctoreto Portfolio';
         desc = 'حالة ' + name + (tag ? ' (' + tag + ')' : '') + ' عند د. أحمد محمد، طبيب أسنان: صور قبل وبعد وخطوات العلاج.';
         var lead = document.querySelector('main .pre, main .info p');
         if (lead && clean(lead.textContent).length > 40) desc = clean(lead.textContent).slice(0, 155);
@@ -75,10 +77,20 @@
       var s = new URLSearchParams(location.search).get('s');
       var sname = SPEC[s] || clean(h1 ? h1.textContent : '');
       if (sname) {
-        title = sname + ' — الحالات | د. أحمد محمد · Doctoreto';
+        title = sname + ' — الحالات | بورتفوليو دكتوريتو · Doctoreto Portfolio';
         desc = 'حالات ' + sname + ' عند د. أحمد محمد، طبيب أسنان: صور قبل وبعد لكل حالة، والخطوات والمواد المستخدمة.';
         crumb = ['تخصص: ' + sname, url];
       }
+    }
+
+    /* brand line under the page heading: the phrase the site should be found by, in both scripts */
+    var h1el = document.querySelector('main h1');
+    if (h1el && !document.querySelector('.seo-brand')) {
+      var bl = document.createElement('p');
+      bl.className = 'seo-brand';
+      bl.setAttribute('style', 'margin:.35rem 0 0;font-size:.95rem;opacity:.75');
+      bl.textContent = BRAND + ' · ' + BRAND_EN;
+      h1el.parentNode.insertBefore(bl, h1el.nextSibling);
     }
 
     if (document.title !== title) document.title = title;
