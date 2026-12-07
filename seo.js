@@ -48,6 +48,12 @@
   function clean(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
 
   function apply() {
+    var skel = document.getElementById('skel');
+    if (skel) {
+      var m = document.querySelector('main');
+      var kids = m ? m.children : [];
+      for (var k = 0; k < kids.length; k++) { if (kids[k] !== skel) { skel.remove(); break; } }
+    }
     var page = (document.body && document.body.getAttribute('data-page')) || 'home';
     var d = DEFAULTS[page] || DEFAULTS.home;
     var title = d[0], desc = d[1];
