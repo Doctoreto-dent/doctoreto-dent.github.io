@@ -103,24 +103,27 @@
         if (cnt) cnt.textContent = (i + 1) + '/' + total;
       }
       trk.addEventListener('scroll', sync, { passive: true });
-      var x0 = 0, s0 = 0, down = false, moved = false;
+      var x0 = 0, s0 = 0, dx = 0, down = false, moved = false;
       trk.addEventListener('pointerdown', function (e) {
         if (e.pointerType === 'touch') return;   /* touch scrolls natively */
-        down = true; moved = false; x0 = e.clientX; s0 = trk.scrollLeft;
+        down = true; moved = false; dx = 0; x0 = e.clientX; s0 = trk.scrollLeft;
+        trk.classList.add('drag');               /* free the strip from snapping */
         if (trk.setPointerCapture) { try { trk.setPointerCapture(e.pointerId); } catch (err) {} }
       });
       trk.addEventListener('pointermove', function (e) {
         if (!down) return;
-        var dx = e.clientX - x0;
+        dx = e.clientX - x0;
         if (!moved && Math.abs(dx) > 6) moved = true;
         if (moved) { e.preventDefault(); trk.scrollLeft = s0 - dx; }
       });
       function end() {
         if (!down) return;
         down = false;
+        trk.classList.remove('drag');
         if (!moved) return;
         var w = trk.clientWidth || 1;
-        var i = cur();
+        var i = Math.round(Math.max(0, s0 - dx) / w);
+        i = Math.max(0, Math.min(total - 1, i));
         if (trk.scrollTo) trk.scrollTo({ left: i * w, behavior: 'smooth' });
         else trk.scrollLeft = i * w;
       }
