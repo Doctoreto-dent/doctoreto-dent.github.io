@@ -138,13 +138,22 @@
     return true;
   }
 
+  function watch(fn) {
+    if (!window.MutationObserver) return;
+    var busy = false;
+    new MutationObserver(function () {
+      if (busy) return;
+      busy = true;
+      setTimeout(function () { busy = false; try { fn(); } catch (e) {} }, 60);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
   function poll(fn) {
     var n = 0;
     var t = setInterval(function () {
       n++;
       var done = false;
       try { done = fn(); } catch (e) { done = false; }
-      if (done || n > 60) clearInterval(t);
+      if (done || n > 60) { clearInterval(t); watch(fn); }
     }, 150);
   }
 
