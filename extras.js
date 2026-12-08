@@ -136,17 +136,26 @@
     });
   }
 
+  var cbStart = 0;
   function specialty() {
     var main = document.getElementById('main');
     if (!main) return false;
-    if (main.querySelector('.cb')) return true;
+    if (!cbStart) cbStart = new Date().getTime();
     var feed = main.querySelector('.feed');
     var note = main.querySelector('.note');
+    var cards = feed ? [].slice.call(feed.querySelectorAll('.card')) : [];
+    var block = main.querySelector('.cb');
+    /* the grid already shows exactly this many cards: nothing to do */
+    if (block && block.getAttribute('data-cards') === String(cards.length)) return true;
+    /* site.js has not drawn anything yet: keep waiting. The poll and the
+       observer call us again, so a slow cold load still ends in a grid. */
     if (!feed && !note) return false;
-    var block = document.createElement('div');
-    block.className = 'cb';
+    /* site.js says there are no cases. Wait a moment first, so an early or
+       half-finished state never sticks as a permanent empty box. */
+    if (!cards.length && (!note || new Date().getTime() - cbStart < 2500)) return false;
+    var fresh = document.createElement('div');
+    fresh.className = 'cb';
     if (feed) {
-      var cards = [].slice.call(feed.querySelectorAll('.card'));
       var items = cards.map(function (c) {
         var b = c.querySelector('.info b');
         var a = c.querySelector('.info a.more');
@@ -162,7 +171,8 @@
         };
       }).filter(Boolean);
       if (items.length) {
-        block.innerHTML =
+        fresh.setAttribute('data-cards', String(cards.length));
+        fresh.innerHTML =
           '<div class="cb-h"><h2>\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0641\u064a \u0627\u0644\u062a\u062e\u0635\u0635</h2>' +
           '<span class="cb-n">' + items.length + ' \u062d\u0627\u0644\u0627\u062a \u0645\u0646\u0634\u0648\u0631\u0629</span></div>' +
           '<div class="gridc">' + items.map(function (it) {
@@ -181,12 +191,14 @@
           }).join('') + '</div>' +
           '';
         feed.style.display = 'none';
-        feed.parentNode.insertBefore(block, feed);
-        swipeables(block);
+        feed.parentNode.insertBefore(fresh, feed);
+        if (block) block.parentNode.removeChild(block);
+        swipeables(fresh);
         return true;
       }
     }
-    block.innerHTML =
+    fresh.setAttribute('data-cards', '0');
+    fresh.innerHTML =
       '<div class="cb-h"><h2>\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0641\u064a \u0627\u0644\u062a\u062e\u0635\u0635</h2><span class="cb-n">0 \u062d\u0627\u0644\u0629</span></div>' +
       '<div class="cb-empty"><p>\u0644\u0627 \u062a\u0648\u062c\u062f \u062d\u0627\u0644\u0627\u062a \u0645\u0646\u0634\u0648\u0631\u0629 \u0628\u0639\u062f.</p>' +
       '<small>\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0628\u062a\u0646\u0634\u0631 \u0647\u0646\u0627 \u0623\u0648\u0644 \u0645\u0627 \u062a\u062e\u0644\u0635 \u0648\u062a\u0627\u062e\u062f \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0631\u064a\u0636.</small>' +
@@ -194,10 +206,11 @@
     var anchor = note || feed;
     if (anchor) {
       anchor.style.display = 'none';
-      anchor.parentNode.insertBefore(block, anchor);
+      anchor.parentNode.insertBefore(fresh, anchor);
     } else {
-      main.appendChild(block);
+      main.appendChild(fresh);
     }
+    if (block) block.parentNode.removeChild(block);
     return true;
   }
 
