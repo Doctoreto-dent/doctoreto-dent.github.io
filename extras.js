@@ -83,6 +83,56 @@
     return true;
   }
 
+  /* swipe through a card's photos: native touch scroll on the strip, plus a
+     pointer drag so it also works with a mouse. A drag must not open the case. */
+  function swipeables(root) {
+    var tracks = [].slice.call(root.querySelectorAll('.gtrk'));
+    tracks.forEach(function (trk) {
+      var box = trk.parentNode;
+      var dots = box.querySelectorAll('.gdots i');
+      var cnt = box.querySelector('.gcnt');
+      var total = dots.length;
+      function cur() {
+        var w = trk.clientWidth || 1;
+        var i = Math.round(Math.abs(trk.scrollLeft) / w);
+        return Math.max(0, Math.min(total - 1, i));
+      }
+      function sync() {
+        var i = cur();
+        for (var k = 0; k < dots.length; k++) dots[k].className = k === i ? 'on' : '';
+        if (cnt) cnt.textContent = (i + 1) + '/' + total;
+      }
+      trk.addEventListener('scroll', sync, { passive: true });
+      var x0 = 0, s0 = 0, down = false, moved = false;
+      trk.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'touch') return;   /* touch scrolls natively */
+        down = true; moved = false; x0 = e.clientX; s0 = trk.scrollLeft;
+        if (trk.setPointerCapture) { try { trk.setPointerCapture(e.pointerId); } catch (err) {} }
+      });
+      trk.addEventListener('pointermove', function (e) {
+        if (!down) return;
+        var dx = e.clientX - x0;
+        if (!moved && Math.abs(dx) > 6) moved = true;
+        if (moved) { e.preventDefault(); trk.scrollLeft = s0 - dx; }
+      });
+      function end() {
+        if (!down) return;
+        down = false;
+        if (!moved) return;
+        var w = trk.clientWidth || 1;
+        var i = cur();
+        if (trk.scrollTo) trk.scrollTo({ left: i * w, behavior: 'smooth' });
+        else trk.scrollLeft = i * w;
+      }
+      trk.addEventListener('pointerup', end);
+      trk.addEventListener('pointercancel', end);
+      trk.addEventListener('click', function (e) {
+        if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+      }, true);
+      sync();
+    });
+  }
+
   function specialty() {
     var main = document.getElementById('main');
     if (!main) return false;
@@ -98,12 +148,13 @@
         var b = c.querySelector('.info b');
         var a = c.querySelector('.info a.more');
         if (!b || !a) return null;
-        var im = c.querySelector('.sl img');
-        var p = im ? (im.getAttribute('data-p') || '') : '';
+        var ims = [].slice.call(c.querySelectorAll('.sl img'));
+        var paths = ims.map(function (im) { return im.getAttribute('data-p') || ''; }).filter(Boolean);
+        var thumb = function (q) { return q.replace(/\.(jpg|jpeg|png|webp)$/i, '.t.jpg'); };
         return {
           title: b.textContent.trim(),
           href: a.getAttribute('href'),
-          thumb: p.replace(/\.(jpg|jpeg|png|webp)$/i, '.t.jpg'),
+          shots: paths.map(thumb),
           n: c.querySelectorAll('.sl').length
         };
       }).filter(Boolean);
@@ -112,14 +163,23 @@
           '<div class="cb-h"><h2>\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0641\u064a \u0627\u0644\u062a\u062e\u0635\u0635</h2>' +
           '<span class="cb-n">' + items.length + ' \u062d\u0627\u0644\u0627\u062a \u0645\u0646\u0634\u0648\u0631\u0629</span></div>' +
           '<div class="gridc">' + items.map(function (it) {
-            var src = it.thumb ? C + 'case-media/' + encodeURI(it.thumb) : '';
+            var shots = it.shots || [];
+            var imgs = shots.map(function (sh, i) {
+              return '<img src="' + C + 'case-media/' + encodeURI(sh) + '" alt="' + esc(it.title) +
+                (shots.length > 1 ? ' \u2014 ' + (i + 1) + '/' + shots.length : '') + '" loading="lazy">';
+            }).join('');
+            var extra = shots.length > 1
+              ? '<span class="gcnt">1/' + shots.length + '</span><div class="gdots">' +
+                shots.map(function (sh, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>'
+              : '';
             return '<a class="casec" href="' + esc(it.href) + '"><div class="gimg">' +
-              (src ? '<img src="' + src + '" alt="' + esc(it.title) + '" loading="lazy">' : '') +
+              (imgs ? (shots.length > 1 ? '<div class="gtrk">' + imgs + '</div>' : imgs) : '') + extra +
               '</div><div class="gt"><b>' + esc(it.title) + '</b><small>\u0642\u0628\u0644 \u0648\u0628\u0639\u062f \u00b7 ' + it.n + ' \u0635\u0648\u0631</small></div></a>';
           }).join('') + '</div>' +
           '';
         feed.style.display = 'none';
         feed.parentNode.insertBefore(block, feed);
+        swipeables(block);
         return true;
       }
     }
