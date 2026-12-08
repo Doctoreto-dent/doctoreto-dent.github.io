@@ -46,7 +46,7 @@
 .grp-h{overflow:hidden}
 /* card photo strip: swipe through a case's photos like an Instagram carousel */
 .casec .gtrk{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;direction:ltr;cursor:grab}
-.casec .gtrk:active{cursor:grabbing}
+.casec .gtrk.drag{scroll-snap-type:none;cursor:grabbing}
 .casec .gtrk::-webkit-scrollbar{display:none}
 .casec .gtrk img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;-webkit-user-drag:none;user-select:none}
 .casec .gdots{position:absolute;inset-inline:0;bottom:8px;display:flex;gap:5px;justify-content:center;z-index:2;pointer-events:none}
