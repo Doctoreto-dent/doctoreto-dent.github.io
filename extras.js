@@ -117,7 +117,7 @@
               (src ? '<img src="' + src + '" alt="' + esc(it.title) + '" loading="lazy">' : '') +
               '</div><div class="gt"><b>' + esc(it.title) + '</b><small>\u0642\u0628\u0644 \u0648\u0628\u0639\u062f \u00b7 ' + it.n + ' \u0635\u0648\u0631</small></div></a>';
           }).join('') + '</div>' +
-          '<div class="cb-more"><a class="btn o" href="cases.html">\u0643\u0644 \u0627\u0644\u062d\u0627\u0644\u0627\u062a</a></div>';
+          '';
         feed.style.display = 'none';
         feed.parentNode.insertBefore(block, feed);
         return true;
@@ -127,7 +127,7 @@
       '<div class="cb-h"><h2>\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0641\u064a \u0627\u0644\u062a\u062e\u0635\u0635</h2><span class="cb-n">0 \u062d\u0627\u0644\u0629</span></div>' +
       '<div class="cb-empty"><p>\u0644\u0627 \u062a\u0648\u062c\u062f \u062d\u0627\u0644\u0627\u062a \u0645\u0646\u0634\u0648\u0631\u0629 \u0628\u0639\u062f.</p>' +
       '<small>\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0628\u062a\u0646\u0634\u0631 \u0647\u0646\u0627 \u0623\u0648\u0644 \u0645\u0627 \u062a\u062e\u0644\u0635 \u0648\u062a\u0627\u062e\u062f \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0631\u064a\u0636.</small>' +
-      '<a class="btn o" href="cases.html">\u0643\u0644 \u0627\u0644\u062d\u0627\u0644\u0627\u062a</a></div>';
+      '';
     var anchor = note || feed;
     if (anchor) {
       anchor.style.display = 'none';
@@ -147,6 +147,17 @@
       setTimeout(function () { busy = false; try { fn(); } catch (e) {} }, 60);
     }).observe(document.body, { childList: true, subtree: true });
   }
+  function cleanLinks() {
+    var as = document.querySelectorAll('a[href$="cases.html"]');
+    for (var i = 0; i < as.length; i++) {
+      var a = as[i];
+      var p = a.parentNode;
+      if (p && p.tagName === 'LI' && p.parentNode) { p.parentNode.removeChild(p); }
+      else if (a.className && a.className.indexOf('btn') >= 0 && p) { p.removeChild(a); }
+    }
+    return true;
+  }
+
   function poll(fn) {
     var n = 0;
     var t = setInterval(function () {
@@ -158,6 +169,7 @@
   }
 
   function start() {
+    poll(cleanLinks);
     poll(navLink);
     renderReviews();
     if (document.body && document.body.getAttribute('data-page') === 'specialty') poll(specialty);
