@@ -44,3 +44,12 @@
 #revhome *,#revgroups *{box-sizing:border-box}
 .grp,.grp-h,.sec-rev{max-width:100%}
 .grp-h{overflow:hidden}
+/* card photo strip: swipe through a case's photos like an Instagram carousel */
+.casec .gtrk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;direction:ltr;cursor:grab}
+.casec .gtrk:active{cursor:grabbing}
+.casec .gtrk::-webkit-scrollbar{display:none}
+.casec .gtrk img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;-webkit-user-drag:none;user-select:none}
+.casec .gdots{position:absolute;inset-inline:0;bottom:8px;display:flex;gap:5px;justify-content:center;z-index:2;pointer-events:none}
+.casec .gdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 4px rgba(0,0,0,.55)}
+.casec .gdots i.on{background:var(--or);box-shadow:0 0 8px var(--or)}
+.casec .gcnt{position:absolute;top:8px;inset-inline-end:8px;z-index:2;background:rgba(9,6,5,.72);color:#fff;border:1px solid #5a2f18;border-radius:99px;padding:0 8px;font-size:11px;line-height:18px;direction:ltr;pointer-events:none}
