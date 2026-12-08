@@ -1,7 +1,7 @@
 (function(){
   'use strict';
   var URL_BASE='https://vzhlnugxuojpyjosrmep.supabase.co';
-  var KEY='sb_publishable_BhllKvCX3W4h8ZrzLSuWvw_RmKGKfLV';
+  var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ6aGxudWd4dW9qcHlqb3NybWVwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MDk2NTEsImV4cCI6MjExMTE4NTY1MX0.8Z-KLPcMKsenuQCEh5ooEzuzJEJ7esm8p72ugKIbKho';
   var editingId=null;      // id of the case in edit mode
   var lastCases=[];        // real rows from the last cases list request (same order as the cards)
   var specs=[];
