@@ -1,0 +1,46 @@
+/* Doctoreto: cases-inside-specialty grid + reviews. Additive only, uses site tokens. */
+.cb{margin-top:36px}
+.cb-h{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.cb-h h2{margin:0;font-size:22px;color:var(--or2)}
+.cb-n{color:var(--mu);font-size:14px}
+.gridc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+@media(min-width:760px){.gridc{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:16px}}
+.casec{display:block;text-decoration:none;background:var(--cd);border:1px solid var(--bd);border-radius:16px;overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
+.casec:hover{border-color:var(--or);box-shadow:0 0 26px rgba(255,106,26,.28);transform:translateY(-3px)}
+.casec .gimg{aspect-ratio:4/3;overflow:hidden;background:#1a0f0b;position:relative}
+.casec .gimg img{width:100%;height:100%;object-fit:cover;display:block}
+.casec .gt{padding:10px 12px 12px}
+.casec .gt b{display:block;font-size:14px;line-height:1.5;min-height:42px}
+.casec .gt small{color:var(--mu);font-size:12px}
+.cb-more{margin-top:18px}
+.cb-empty{border:1px dashed #4a2616;border-radius:18px;padding:26px 22px;text-align:center;background:rgba(19,12,9,.55)}
+.cb-empty p{margin:0 0 4px;color:var(--tx);font-size:16px}
+.cb-empty small{display:block;color:var(--mu);font-size:13px;margin-bottom:16px}
+.cb-empty .btn{margin-top:0}
+/* reviews */
+.sec-rev{margin-top:48px}
+.grp{margin-top:24px}
+.grp-h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;border-bottom:1px solid var(--bd);padding-bottom:8px}
+.grp-h h3{margin:0;font-size:17px;color:var(--tx)}
+.grp-h .cnt2{color:var(--mu);font-size:13px}
+.note-line{color:var(--mu);font-size:13px;margin-top:16px}
+.rev-intro{color:#cdb9ad;max-width:640px}
+.revs{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.rvc{background:var(--cd);border:1px solid var(--bd);border-radius:18px;padding:18px}
+.rvh .rva{display:grid;place-items:center;font-weight:700;color:var(--or);font-size:18px}
+.rvh small{display:block;color:var(--mu)}
+.rvs{direction:ltr;text-align:right;color:var(--or);letter-spacing:2px}
+.rvs .off{color:#3a2a22}
+.rvt{margin:6px 0 0;white-space:pre-wrap;font-size:15px;line-height:1.7}
+.badge-sample{font-size:11px;color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:1px 8px;margin-inline-start:6px}
+.sec-rev .cb-h h2{margin:0}
+.sec-rev .note-line{margin-top:0}
+.rev-brand{margin:.35rem 0 0;font-size:.95rem;opacity:.75}
+#revhome{max-width:980px;margin:0 auto;padding:0 20px 40px}
+@media (max-width:600px){#revhome{padding:0 14px 24px}}
+.grp-h{flex-wrap:wrap}
+.grp-h h3{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#revhome{overflow-x:clip}
+#revhome *,#revgroups *{box-sizing:border-box}
+.grp,.grp-h,.sec-rev{max-width:100%}
+.grp-h{overflow:hidden}

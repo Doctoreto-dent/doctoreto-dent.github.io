@@ -1,0 +1,158 @@
+/* Doctoreto extras: cases grid inside a specialty + reviews.
+   Additive layer. Loads after site.js and only touches the DOM it needs.
+   The only table this reads is reviews, filtered to published. */
+(function () {
+  var SB = 'https://vzhlnugxuojpyjosrmep.supabase.co';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ6aGxudWd4dW9qcHlqb3NybWVwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MDk2NTEsImV4cCI6MjExMTE4NTY1MX0.8Z-KLPcMKsenuQCEh5ooEzuzJEJ7esm8p72ugKIbKho';
+  var H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+  var C = SB + '/storage/v1/object/public/';
+
+  function api(path) {
+    return fetch(SB + '/rest/v1/' + path, { headers: H })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .catch(function () { return []; });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function stars(n) {
+    n = parseInt(n, 10) || 0; if (n < 0) n = 0; if (n > 5) n = 5;
+    var s = '';
+    for (var i = 0; i < 5; i++) s += '<span' + (i < n ? '' : ' class="off"') + '>\u2605</span>';
+    return s;
+  }
+  function card(r) {
+    var av = r.photo_path
+      ? '<img src="' + C + 'review-photos/' + encodeURI(r.photo_path) + '" alt="" loading="lazy">'
+      : '<div class="rva">' + esc((r.name || '?').trim().charAt(0)) + '</div>';
+    var sub = [r.title, r.affiliation, r.department].filter(function (x) {
+      return x && String(x).trim();
+    }).join(' \u00b7 ');
+    return '<div class="rvc"><div class="rvh">' + av + '<div><b>' + esc(r.name) + '</b>' +
+      (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></div>' +
+      '<div class="rvs">' + stars(r.rating) + '</div>' +
+      '<p class="rvt">' + esc(r.body) + '</p></div>';
+  }
+  function group(title, rows, limit, withEmpty) {
+    var shown = limit ? rows.slice(0, limit) : rows;
+    var body;
+    if (shown.length) body = '<div class="revs">' + shown.map(card).join('') + '</div>';
+    else if (withEmpty) body = '<div class="cb-empty"><p>\u0644\u0627 \u062a\u0648\u062c\u062f \u0622\u0631\u0627\u0621 \u0645\u0646\u0634\u0648\u0631\u0629 \u0628\u0639\u062f.</p></div>';
+    else return '';
+    return '<div class="grp"><div class="grp-h"><h3>' + title + '</h3><span class="cnt2">' + rows.length + '</span></div>' + body + '</div>';
+  }
+
+  var T_DOC = '\u0622\u0631\u0627\u0621 \u0627\u0644\u0623\u0633\u0627\u062a\u0630\u0629 \u0648\u0627\u0644\u0632\u0645\u0644\u0627\u0621';
+  var T_PAT = '\u0622\u0631\u0627\u0621 \u0627\u0644\u0645\u0631\u0636\u0649';
+
+  function renderReviews() {
+    var home = document.getElementById('revhome');
+    var page = document.getElementById('revgroups');
+    if (!home && !page) return;
+    api('reviews?select=*&status=eq.published&order=published_at.desc').then(function (rows) {
+      rows = Array.isArray(rows) ? rows : [];
+      var doc = rows.filter(function (r) { return r.kind === 'doctor'; });
+      var pat = rows.filter(function (r) { return r.kind !== 'doctor'; });
+      if (page) {
+        page.innerHTML = group(T_DOC, doc, 0, true) + group(T_PAT, pat, 0, true);
+      }
+      if (home) {
+        var html = '<div class="sec-rev"><div class="cb-h"><h2 class="sech">\u0622\u0631\u0627\u0621</h2>' +
+          '<a class="more" href="reviews.html">\u0643\u0644 \u0627\u0644\u0622\u0631\u0627\u0621</a></div>' +
+          '<p class="note-line">\u0622\u0631\u0627\u0621 \u0627\u0644\u0623\u0633\u0627\u062a\u0630\u0629 \u0648\u0627\u0644\u0632\u0645\u0644\u0627\u0621 \u0648\u0622\u0631\u0627\u0621 \u0627\u0644\u0645\u0631\u0636\u0649. \u0643\u0644 \u0631\u0623\u064a \u0628\u064a\u0646\u0634\u0631 \u0628\u0639\u062f \u0645\u0631\u0627\u062c\u0639\u0629 \u062f. \u0623\u062d\u0645\u062f.</p>' +
+          group(T_DOC, doc, 2, false) + group(T_PAT, pat, 2, false) + '</div>';
+        home.innerHTML = html;
+      }
+    });
+  }
+
+  function navLink() {
+    var ul = document.querySelector('#nav nav ul');
+    if (!ul) return false;
+    if (ul.querySelector('a[href="reviews.html"]')) return true;
+    var contact = ul.querySelector('a[href="contact.html"]');
+    var li = document.createElement('li');
+    li.innerHTML = '<a href="reviews.html">\u0622\u0631\u0627\u0621</a>';
+    if (contact && contact.parentNode && contact.parentNode.parentNode === ul) {
+      ul.insertBefore(li, contact.parentNode);
+    } else {
+      ul.appendChild(li);
+    }
+    return true;
+  }
+
+  function specialty() {
+    var main = document.getElementById('main');
+    if (!main) return false;
+    if (main.querySelector('.cb')) return true;
+    var feed = main.querySelector('.feed');
+    var note = main.querySelector('.note');
+    if (!feed && !note) return false;
+    var block = document.createElement('div');
+    block.className = 'cb';
+    if (feed) {
+      var cards = [].slice.call(feed.querySelectorAll('.card'));
+      var items = cards.map(function (c) {
+        var b = c.querySelector('.info b');
+        var a = c.querySelector('.info a.more');
+        if (!b || !a) return null;
+        var im = c.querySelector('.sl img');
+        var p = im ? (im.getAttribute('data-p') || '') : '';
+        return {
+          title: b.textContent.trim(),
+          href: a.getAttribute('href'),
+          thumb: p.replace(/\.(jpg|jpeg|png|webp)$/i, '.t.jpg'),
+          n: c.querySelectorAll('.sl').length
+        };
+      }).filter(Boolean);
+      if (items.length) {
+        block.innerHTML =
+          '<div class="cb-h"><h2>\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0641\u064a \u0627\u0644\u062a\u062e\u0635\u0635</h2>' +
+          '<span class="cb-n">' + items.length + ' \u062d\u0627\u0644\u0627\u062a \u0645\u0646\u0634\u0648\u0631\u0629</span></div>' +
+          '<div class="gridc">' + items.map(function (it) {
+            var src = it.thumb ? C + 'case-media/' + encodeURI(it.thumb) : '';
+            return '<a class="casec" href="' + esc(it.href) + '"><div class="gimg">' +
+              (src ? '<img src="' + src + '" alt="' + esc(it.title) + '" loading="lazy">' : '') +
+              '</div><div class="gt"><b>' + esc(it.title) + '</b><small>\u0642\u0628\u0644 \u0648\u0628\u0639\u062f \u00b7 ' + it.n + ' \u0635\u0648\u0631</small></div></a>';
+          }).join('') + '</div>' +
+          '<div class="cb-more"><a class="btn o" href="cases.html">\u0643\u0644 \u0627\u0644\u062d\u0627\u0644\u0627\u062a</a></div>';
+        feed.style.display = 'none';
+        feed.parentNode.insertBefore(block, feed);
+        return true;
+      }
+    }
+    block.innerHTML =
+      '<div class="cb-h"><h2>\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0641\u064a \u0627\u0644\u062a\u062e\u0635\u0635</h2><span class="cb-n">0 \u062d\u0627\u0644\u0629</span></div>' +
+      '<div class="cb-empty"><p>\u0644\u0627 \u062a\u0648\u062c\u062f \u062d\u0627\u0644\u0627\u062a \u0645\u0646\u0634\u0648\u0631\u0629 \u0628\u0639\u062f.</p>' +
+      '<small>\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0628\u062a\u0646\u0634\u0631 \u0647\u0646\u0627 \u0623\u0648\u0644 \u0645\u0627 \u062a\u062e\u0644\u0635 \u0648\u062a\u0627\u062e\u062f \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0631\u064a\u0636.</small>' +
+      '<a class="btn o" href="cases.html">\u0643\u0644 \u0627\u0644\u062d\u0627\u0644\u0627\u062a</a></div>';
+    var anchor = note || feed;
+    if (anchor) {
+      anchor.style.display = 'none';
+      anchor.parentNode.insertBefore(block, anchor);
+    } else {
+      main.appendChild(block);
+    }
+    return true;
+  }
+
+  function poll(fn) {
+    var n = 0;
+    var t = setInterval(function () {
+      n++;
+      var done = false;
+      try { done = fn(); } catch (e) { done = false; }
+      if (done || n > 60) clearInterval(t);
+    }, 150);
+  }
+
+  function start() {
+    poll(navLink);
+    renderReviews();
+    if (document.body && document.body.getAttribute('data-page') === 'specialty') poll(specialty);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
