@@ -158,6 +158,81 @@
     return true;
   }
 
+
+  /* experience: the start date he sets in the dashboard, counted up to today */
+  var expMonths = null;
+  function expMonthsFrom(start) {
+    var s = new Date(String(start) + 'T00:00:00');
+    if (isNaN(s.getTime())) return null;
+    var n = new Date();
+    var m = (n.getFullYear() - s.getFullYear()) * 12 + (n.getMonth() - s.getMonth());
+    if (n.getDate() < s.getDate()) m -= 1;
+    return m < 0 ? 0 : m;
+  }
+  var E = {
+    month: '\u0634\u0647\u0631 \u062e\u0628\u0631\u0629',
+    months: '\u0623\u0634\u0647\u0631 \u062e\u0628\u0631\u0629',
+    year: '\u0633\u0646\u0629 \u062e\u0628\u0631\u0629',
+    two: '\u0633\u0646\u062a\u064a\u0646 \u062e\u0628\u0631\u0629',
+    years: '\u0633\u0646\u0648\u0627\u062a \u062e\u0628\u0631\u0629',
+    years11: '\u0633\u0646\u0629 \u062e\u0628\u0631\u0629',
+    and: '\u0633\u0646\u0629 \u0648',
+    sh: ' \u0634\u0647\u0631',
+    sho: ' \u0634\u0647\u0648\u0631',
+    kh: ' \u062e\u0628\u0631\u0629'
+  };
+  function expText(m, en) {
+    if (m < 1) return ['< 1', en ? 'month of experience' : E.month];
+    if (m < 12) {
+      if (en) return [String(m), m === 1 ? 'month of experience' : 'months of experience'];
+      if (m === 1 || m === 11) return [String(m), E.month];
+      return [String(m), E.months];
+    }
+    var y = Math.floor(m / 12), rem = m % 12;
+    if (en) {
+      if (y === 1) return rem ? ['1', 'year and ' + rem + (rem === 1 ? ' month' : ' months') + ' of experience'] : ['1', 'year of experience'];
+      return [String(y), 'years of experience'];
+    }
+    if (y === 1) return rem ? ['1', E.and + rem + (rem === 1 ? E.sh : E.sho) + E.kh] : ['1', E.year];
+    if (y === 2) return ['2', E.two];
+    if (y <= 10) return [String(y), E.years];
+    return [String(y), E.years11];
+  }
+  function applyExperience() {
+    var box = document.querySelector('.stats');
+    if (!box) return false;
+    if (expMonths === null) return true;
+    var en = (document.documentElement.lang || 'ar').indexOf('en') === 0;
+    var tiles = box.querySelectorAll('.stat');
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i], b = t.querySelector('b');
+      if (!b) continue;
+      var rest = '';
+      for (var j = 0; j < t.childNodes.length; j++) {
+        var c = t.childNodes[j];
+        if (c !== b && c.nodeType === 3) rest += c.nodeValue;
+      }
+      if (!/\u062e\u0628\u0631\u0629|experience/i.test(rest)) continue;
+      var pair = expText(expMonths, en), tn = null;
+      for (var k = 0; k < t.childNodes.length; k++) {
+        var c2 = t.childNodes[k];
+        if (c2.nodeType === 3 && c2.nodeValue.trim()) { tn = c2; break; }
+      }
+      if (b.textContent === pair[0] && tn && tn.nodeValue === pair[1]) return true;
+      b.textContent = pair[0];
+      if (tn) tn.nodeValue = pair[1]; else t.appendChild(document.createTextNode(pair[1]));
+      return true;
+    }
+    return true;
+  }
+  function loadExperience() {
+    api('profile?select=exp_start&id=eq.1').then(function (rows) {
+      var row = rows && rows[0];
+      expMonths = row && row.exp_start ? expMonthsFrom(row.exp_start) : null;
+      applyExperience();
+    });
+  }
+
   function poll(fn) {
     var n = 0;
     var t = setInterval(function () {
@@ -171,6 +246,8 @@
   function start() {
     poll(cleanLinks);
     poll(navLink);
+    loadExperience();
+    poll(applyExperience);
     renderReviews();
     if (document.body && document.body.getAttribute('data-page') === 'specialty') poll(specialty);
   }
