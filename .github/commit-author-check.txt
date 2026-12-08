@@ -1,1 +1,0 @@
-Commit author privacy check: future GitHub web commits use the account noreply address.
